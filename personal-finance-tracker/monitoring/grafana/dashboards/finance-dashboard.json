@@ -1,0 +1,67 @@
+{
+  "annotations": [
+    {
+      "datasource": "Prometheus",
+      "expr": "rate(http_requests_total[5m])",
+      "legendFormat": "{{method}} {{status}}",
+      "refId": "A",
+      "step": 10
+    }
+  ],
+  "description": "Dashboard for monitoring personal finance tracker application metrics.",
+  "editable": true,
+  "gnetId": null,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "mappings": [],
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "i": "0",
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "targets": [
+        {
+          "expr": "http_requests_total",
+          "interval": "",
+          "intervalFactor": 2,
+          "legendFormat": "{{method}} {{status}}",
+          "refId": "A"
+        }
+      ],
+      "type": "timeseries"
+    }
+  ],
+  "schemaVersion": 26,
+  "style": "dark",
+  "tags": [],
+  "title": "Finance Tracker Dashboard",
+  "uid": "finance-dashboard",
+  "version": 1
+}

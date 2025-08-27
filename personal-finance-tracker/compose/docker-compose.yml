@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    networks:
+      - finance-network
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    environment:
+      - DATABASE_URL=mysql://user:password@db:3306/finance
+      - REDIS_URL=redis://redis:6379/0
+    ports:
+      - "5000:5000"
+    networks:
+      - finance-network
+    depends_on:
+      - db
+      - redis
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  db:
+    build:
+      context: ../db
+      dockerfile: Dockerfile
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - finance-network
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: finance
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+
+  redis:
+    build:
+      context: ../redis
+      dockerfile: Dockerfile
+    networks:
+      - finance-network
+
+  prometheus:
+    build:
+      context: ../monitoring/prometheus
+      dockerfile: Dockerfile
+    ports:
+      - "9090:9090"
+    networks:
+      - finance-network
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+
+  grafana:
+    build:
+      context: ../monitoring/grafana
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    networks:
+      - finance-network
+    volumes:
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+
+volumes:
+  db_data:
+
+networks:
+  finance-network:
